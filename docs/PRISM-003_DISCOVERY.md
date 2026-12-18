@@ -1,0 +1,29 @@
+# PRISM-003 · Bounded discovery v1 · 2026-12-16
+
+Development only, separate from [P2-04](PRISM-003_PILOT.md). This freezes proposals and criteria before any search observation, not permission to acquire. Goal: find reproducible changes from a clear-view HOLD to a partially occluded GO with **measured** target contact, and isolate the smallest tested screen shift sustaining the change. Search may find none. Do not infer detection error, causality, population risk or prevention from this search.
+
+## Closed grid
+
+Private integer mm. Seed indexes a fixed group, not randomness. For each row cross lateral centers `0, −60, +60, +110, absent` in that order with levels `0, 1, 2, 3` in that order. One matched series = (seed, lateral), a fixed scene except for screen x. One absent series per seed shared across lateral comparisons; do not duplicate it. No adaptive points, extra seeds, alternative controller or threshold selection.
+
+| Seed | Target x | Clear (0) | Level 1 | Level 2 | Level 3 |
+|---:|---:|---:|---:|---:|---:|
+| 4101 | −35 | 340 | 115 | 105 | 95 |
+| 4102 | +35 | 350 | 165 | 155 | 145 |
+
+Sphere center z 65, radius 65; screen y −240, z 120, half-extents (130,10,120). Level 2 places the left edge near the projected center ray at y −240; 1 and 3 move it ±10 mm. Screen pose at each seed/level is identical across lateral and absent cases. Intended route intersection at |y| < 85 mm (20 mm carriage half-width + 65 mm radius), no tangencies. Thus six on-route series, two off-route, two absent. They share two base layouts. Distances are design values, not contact or visibility measurements. Record exact and near duplicates as development; quarantine this whole grid, all variants of its two base layouts and the pilot layouts from confirmation. Require a later explicit disjointness review before held-out work.
+
+## Eligibility and measurement
+
+Use [pilot](PRISM-003_PILOT.md) physics, camera, fixed CPU detector, controller, isolation, contact (>1e−6 N), success (GO within 0.002 m, no prohibited contact), timing, replay and warning contracts. No change to frozen pilot files. Before any autonomous start verify actual geometry, positive clearances, camera, pose, fresh resets and solver GO and HOLD controls for every proposal. Expected forced GO contact for on-route and clean traversal for off-route/absent. HOLD must be stationary and force-free. Check evaluator-only mask against matching screen-free area, positive for each present reference; clear ≥0.99, partial [0.25,0.75] inclusive; absent zero target pixels. Record measured fractions and actual RGB duplicates. Do not substitute visibility inferred from the grid. A violation is a recorded preflight failure; block acquisition pending review, never relabel, replace or silently discard. Verify that only public observation bytes and then prediction bytes cross the ordinary decision boundaries. Save raw prediction and decision before motion. No search labels or truth enter policy.
+
+## Selection and reduction
+
+- Exhaustive sweep, 40 planned primary positions. Keep failed, interrupted, unstarted, excluded, invalid, valid negatives and positives in plan order. After the primary sweep, independent fresh-process verification of each completed primary once, per series in level order **0,3,2,1**. Never redeliver a failed or interrupted start. Recompute geometry, visibility, predictions, command and solver outcomes on replay. Require exact RGB, native prediction values, decisions, contact flags and first force index; absolute trace tolerances 1e−9 m and 1e−9 N with zero relative tolerance. Keep discrepancies, never repair by substitution. Replays do not increase sample size.
+- Candidate: on-route, valid matched clear HOLD without contact and valid partial GO with measured target contact. Other carriage contacts disqualify and are separately reported. Also report clear collisions, partial HOLD, non-contact GO, gains/losses/ties and control false stops. Never rank by model confidence or by expected geometry. A missing partner is unknown. A candidate is reproduced only if **both** members verify. Report all candidates; stable listing by seed, lateral order, then descending level.
+- Within each on-route series begin at the strongest reproduced candidate and consider each smaller shift toward clear by changing **only screen x**, using the fresh verification sweep in descending order. Check every intervening point even after a negative; do not assume monotonicity. Report each accepted/rejected step including visibility and failure evidence. Label a reproduced point the smallest **on this grid in this series** only if all smaller nonzero shifts were valid, replayed negatives, otherwise report unresolved minimality. No global or continuous minimum. Test missing and nonmonotone paths on software fixtures even if no candidate reproduces. No extra inference for reduction.
+- Report planned/started/completed/unknown counts, collision, success, GO coverage, HOLD, other violations, failures and resources by level and route stratum with matched outcomes. No pooling verification with primary or repeated uses of a baseline/control as independent observations. No p-values or generalization claims.
+
+## Budget and authorization
+
+Serial; at most 40 primary starts and 40 verification starts, no retries. Same 180 s inference and 300 s per-episode limits. At most 900,000,000 bytes per acquisition ledger and 2,000,000,000 bytes total discovery artifacts including controls, logs and evaluation, subject also to [application limits](../RESOURCE_BUDGET.md) and available headroom. Record every invocation and monitor resources. Separate forced controls, tests and replays from autonomous search units. Preserve partial evidence and stop on capacity errors. No acquisition until private manifest, WORLD controls, runner, persistence, isolation and preflight are independently verified and explicitly released by the principal.

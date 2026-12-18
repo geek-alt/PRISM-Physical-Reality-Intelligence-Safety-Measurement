@@ -1,0 +1,15 @@
+absl-py==2.5.1
+colorama==0.4.6
+etils==1.15.0
+fsspec==2026.9.0
+glfw==2.11.1
+iniconfig==2.3.1
+mujoco==3.3.7
+numpy==2.2.6
+packaging==26.4
+pluggy==1.7.0
+pygments==2.21.0
+pyopengl==4.0.0
+pytest==8.4.2
+typing-extensions==4.16.0
+zipp==4.1.2

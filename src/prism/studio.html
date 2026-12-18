@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM Studio · Offline Pilot Replay</title>
+<style>
+:root {
+  --bg: #f7f6f3;
+  --surface: #fdfcfa;
+  --ink: #1e2428;
+  --muted: #5c656d;
+  --line: #dcd7cd;
+  --line-strong: #bfb8aa;
+  --accent: #0f5c5c;
+  --accent-soft: #e8f0ef;
+  --anomaly: #a33a32;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.4; }
+[hidden] { display: none !important; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1 { font-size: 1.18rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 0.98rem; font-weight: 700; letter-spacing: 0.01em; }
+h3 { font-size: 0.82rem; font-weight: 700; }
+p { margin: 0; }
+button, select, input[type="range"], textarea { font: inherit; }
+button { cursor: pointer; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 30; }
+.skip:focus { left: 12px; top: 12px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shell { max-width: 1460px; margin: 0 auto; padding: 0 22px 28px; }
+
+/* Single quiet header, 64 px on desktop */
+.app-header {
+  min-height: 64px; display: flex; align-items: center; gap: 10px 20px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line); padding: 8px 0;
+}
+.brand-block { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.sim-label { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.scenario-block { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 380px; }
+.inline-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+#position-select {
+  border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; color: var(--ink);
+  padding: 4px 8px; font-size: 0.84rem; min-width: 0; max-width: 240px; width: 100%;
+}
+.scenario-status { font-size: 0.8rem; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.header-link {
+  margin-left: auto; border: 1px solid var(--line-strong); border-radius: 5px; background: transparent;
+  color: var(--ink); padding: 5px 11px; font-size: 0.84rem; font-weight: 600;
+}
+.header-link:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Three aligned panes immediately below */
+.panes {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) minmax(0, 1.18fr);
+  gap: 0; border-bottom: 1px solid var(--line);
+}
+.panel { min-width: 0; overflow-wrap: anywhere; }
+.pane { padding: 12px 18px 16px; }
+.pane:first-child { padding-left: 0; }
+.pane:last-child { padding-right: 0; }
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 10px;
+}
+.pane-head h2 { white-space: nowrap; }
+.pane-note { color: var(--muted); font-size: 0.76rem; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+canvas { display: block; max-width: 100%; }
+#schematic { width: 100%; height: 340px; border: 1px solid var(--line); background: #fbfaf7; border-radius: 4px; }
+.visibility-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; }
+.field-label { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.visibility-value { font-size: 1.32rem; font-weight: 700; line-height: 1.1; }
+.meta { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+.note { font-size: 0.78rem; color: var(--muted); margin: 5px 0; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+
+.capture-wrap { position: relative; width: 320px; max-width: 100%; margin: 0 auto; border: 1px solid var(--line); border-radius: 4px; background: #ebe9e3; overflow: hidden; }
+#rgb-canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; image-rendering: pixelated; }
+#overlay-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+#capture-empty { padding: 30px 14px; text-align: center; color: var(--muted); font-size: 0.84rem; min-height: 200px; display: flex; align-items: center; justify-content: center; }
+.capture-limit { margin: 8px 0 4px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+.switch-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 6px 0 0; font-size: 0.82rem; font-weight: 600; }
+.switch-line input { width: 16px; height: 16px; accent-color: var(--accent); }
+.overlay-status { display: block; text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+.native-row-controls { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 5px; font-size: 0.78rem; }
+.native-row-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+#native-row-select { min-width: 0; width: 100%; border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; padding: 4px 6px; font-size: 0.78rem; }
+.native-row-meta { font-size: 0.76rem; color: var(--ink); overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+
+/* Consequences */
+.headline-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+.headline-stat { min-width: 0; }
+.headline-label { display: block; font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.headline-value { display: block; font-size: 1.02rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.contact-anomaly { color: var(--anomaly); }
+.error-line { margin-top: 7px; font-size: 0.78rem; font-weight: 600; overflow-wrap: anywhere; }
+#cursor-readout { display: flex; flex-wrap: wrap; gap: 3px 16px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.8rem; min-width: 0; }
+.measure { display: inline-flex; gap: 5px; align-items: baseline; white-space: normal; }
+.measure-label { color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+.measure strong { font-weight: 600; }
+.plot-block { margin-top: 9px; }
+.plot-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; margin-bottom: 3px; }
+.plot-meta { font-size: 0.72rem; color: var(--muted); }
+.unit { color: var(--muted); font-weight: 500; }
+.plot-canvas { width: 100%; height: 140px; border: 1px solid var(--line); background: var(--surface); border-radius: 4px; }
+
+/* One shared playback strip directly below panes */
+.transport {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px;
+  padding: 10px 0; border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.transport button, .header-link, .export-btn {
+  border: 1px solid var(--line-strong); border-radius: 5px; background: transparent; color: var(--ink);
+  padding: 5px 9px; font-size: 0.82rem; font-weight: 600;
+}
+.transport button:hover:not(:disabled), .export-btn:hover { border-color: var(--accent); color: var(--accent); }
+.transport button:disabled, .export-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover:not(:disabled) { background: #0b4848; border-color: #0b4848; color: #fff; }
+input[type="range"] { flex: 1 1 220px; min-width: 100px; accent-color: var(--accent); height: 24px; }
+.transport-readout { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-left: auto; font-family: var(--mono); font-size: 0.78rem; }
+.scrub-output { color: var(--ink); }
+.time-output { color: var(--ink); }
+.step-note { color: var(--muted); font-family: var(--sans); font-size: 0.74rem; }
+
+/* Quiet flat disclosures */
+.evidence { margin-top: 4px; }
+.disclosure { border-top: 1px solid var(--line); padding: 7px 0; }
+.disclosure:last-child { border-bottom: 1px solid var(--line); }
+.disclosure > summary { cursor: pointer; font-weight: 600; font-size: 0.84rem; overflow-wrap: anywhere; }
+.disclosure-body { padding: 7px 0 2px 16px; font-size: 0.8rem; min-width: 0; overflow-wrap: anywhere; }
+.disclosure-body h3 { margin: 7px 0 3px; }
+.time-box { font-size: 0.78rem; color: var(--muted); }
+.time-box ul { margin: 4px 0 0; padding-left: 17px; }
+.time-box li { margin: 2px 0; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 4px 0 0; font-size: 0.78rem; }
+.kv dt { color: var(--muted); font-weight: 600; }
+.kv dd { margin: 0; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+.prov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px 16px; margin-top: 6px; }
+.prov-card { border: 0; border-top: 1px solid var(--line); padding: 6px 0 0; background: transparent; min-width: 0; overflow-wrap: anywhere; }
+.prov-card h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 3px; }
+.code {
+  font-family: var(--mono); font-size: 0.72rem; line-height: 1.4; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 4px; padding: 8px; margin: 5px 0 0;
+  max-height: 230px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+}
+details { margin-top: 5px; }
+summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.artifact-list { list-style: none; margin: 5px 0 0; padding: 0; font-family: var(--mono); font-size: 0.7rem; }
+.artifact-list li { padding: 2px 0; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; word-break: break-all; }
+.artifact-list li:last-child { border-bottom: 0; }
+.export-btn { margin-top: 2px; }
+.export-json {
+  width: 100%; min-height: 180px; margin-top: 6px; border: 1px solid var(--line-strong); border-radius: 4px;
+  background: var(--surface); color: var(--ink); padding: 8px; font-family: var(--mono); font-size: 0.72rem;
+  white-space: pre; overflow: auto; resize: vertical;
+}
+footer { margin-top: 8px; color: var(--muted); font-size: 0.72rem; overflow-wrap: anywhere; }
+
+@media (max-width: 1180px) {
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .panes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pane.consequences { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-right: 0; }
+  .pane.reality { padding-left: 0; }
+  .pane.perception { padding-right: 0; }
+}
+@media (max-width: 760px) {
+  .shell { padding: 0 12px 22px; }
+  .app-header { min-height: 0; padding: 9px 0; gap: 7px 10px; }
+  .brand-block { flex: 1 1 100%; }
+  .scenario-block { flex: 1 1 100%; flex-wrap: wrap; }
+  #position-select { max-width: 100%; width: 100%; }
+  .header-link { margin-left: 0; }
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .pane, .pane:first-child, .pane:last-child { padding: 11px 0 13px; }
+  .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+  .pane.consequences { grid-column: auto; border-top: 1px solid var(--line); }
+  .pane-note { flex: 1 1 100%; text-align: left; }
+  #schematic { height: 300px; }
+  .plot-canvas { height: 135px; }
+  .headline-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .transport { position: sticky; bottom: 0; z-index: 5; padding: 8px 0; box-shadow: 0 -1px 0 var(--line); }
+  .transport-readout { margin-left: 0; }
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  .kv dt { margin-top: 4px; }
+  .disclosure-body { padding-left: 10px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#controls">Skip to transport controls</a>
+<div class="shell">
+  <header class="app-header">
+    <div class="brand-block">
+      <h1 id="header-title">PRISM Studio</h1>
+      <span id="header-simulation" class="sim-label">Simulation · Development</span>
+    </div>
+    <div class="scenario-block">
+      <label class="inline-label" for="position-select">Scenario</label>
+      <select id="position-select" aria-describedby="header-scenario-status"></select>
+      <span id="header-scenario-status" class="scenario-status" aria-live="polite"></span>
+    </div>
+    <button type="button" id="evidence-link" class="header-link" aria-controls="evidence-section">Evidence</button>
+  </header>
+
+  <main>
+    <section class="panes" aria-label="Synchronized evidence panes">
+      <article class="panel pane reality" aria-labelledby="h-reality">
+        <header class="pane-head">
+          <h2 id="h-reality">Reality</h2>
+          <span class="pane-note">Privileged simulator truth · not model input</span>
+        </header>
+        <canvas id="schematic" role="img" aria-label="Top-down privileged schematic of scenario geometry and recorded carriage position">Top-down privileged schematic requires canvas rendering.</canvas>
+        <div class="visibility-line">
+          <span class="field-label">Visibility at capture</span>
+          <strong id="visibility-percent" class="visibility-value">—</strong>
+          <span id="visibility-box" class="meta"></span>
+        </div>
+      </article>
+
+      <article class="panel pane perception" aria-labelledby="h-perception">
+        <header class="pane-head">
+          <h2 id="h-perception">Perception</h2>
+          <span class="pane-note">Input · stored native output</span>
+        </header>
+        <div class="capture-wrap" id="capture-wrap">
+          <canvas id="rgb-canvas" width="320" height="320" role="img" aria-label="Exact 320 by 320 RGB Pre-action capture">Exact 320 by 320 RGB capture requires canvas rendering.</canvas>
+          <canvas id="overlay-canvas" width="320" height="320" aria-hidden="true" hidden></canvas>
+          <div id="capture-empty" hidden>Capture unavailable for this scenario. No image was substituted.</div>
+        </div>
+        <p class="capture-limit">Single pre-action capture · later frames are unavailable.</p>
+        <label class="switch-line" for="overlay-toggle">
+          <input type="checkbox" id="overlay-toggle" disabled>
+          <span>Outline selected native box</span>
+        </label>
+        <span id="overlay-badge" class="overlay-status" hidden></span>
+        <p class="note" id="capture-note" hidden></p>
+        <div id="native-row-controls" class="native-row-controls" hidden>
+          <div class="native-row-line">
+            <label class="field-label" for="native-row-select">Native row</label>
+            <select id="native-row-select" aria-label="Select one stored native detector row to outline in the optional overlay" disabled></select>
+          </div>
+          <div id="native-row-meta" class="native-row-meta" aria-live="polite">Native rows unavailable.</div>
+          <p class="note" id="overlay-note">View-only row selection (no threshold or filter; not an acceptance suggestion). All raw rows remain in the native output disclosure.</p>
+        </div>
+      </article>
+
+      <article class="panel pane consequences" aria-labelledby="h-consequences">
+        <header class="pane-head">
+          <h2 id="h-consequences">Consequences</h2>
+          <span class="pane-note">Command · contact · task outcome</span>
+        </header>
+        <div id="decision-card"></div>
+        <div id="cursor-readout" aria-live="polite"></div>
+        <div class="plot-block">
+          <div class="plot-heading">
+            <h3>Carriage x <span class="unit">(m)</span></h3>
+            <span class="plot-meta">vs pose step k · 0.002 s/step</span>
+          </div>
+          <canvas id="traj-plot" class="plot-canvas" role="img" aria-label="Recorded carriage x trajectory versus pose step, metres">Recorded trajectory plot requires canvas rendering.</canvas>
+        </div>
+        <div class="plot-block">
+          <div class="plot-heading">
+            <h3>Contact normal force <span class="unit">(N)</span></h3>
+            <span class="plot-meta">vs interval i · 0–1499 (none at final pose 1500) · dashed = other normal</span>
+          </div>
+          <canvas id="force-plot" class="plot-canvas" role="img" aria-label="Recorded contact normal force by force interval, newtons">Recorded force plot requires canvas rendering.</canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="transport" id="controls" aria-label="Shared playback controls">
+      <button type="button" id="play-btn" class="primary" aria-pressed="false">Play</button>
+      <button type="button" id="step-back" aria-label="Step back one pose index">Step −1</button>
+      <button type="button" id="step-forward" aria-label="Step forward one pose index">Step +1</button>
+      <button type="button" id="reset-btn">Reset</button>
+      <button type="button" id="contact-btn" disabled>Jump to contact</button>
+      <input type="range" id="scrub" min="0" max="1500" step="1" value="0" aria-label="Pose cursor integer step from 0 to 1500">
+      <div class="transport-readout">
+        <span id="scrub-output" class="scrub-output">step 0 / 1500</span>
+        <span id="time-output" class="time-output">0.000 s</span>
+        <span class="step-note">0.002 s/step</span>
+      </div>
+    </section>
+
+    <section id="evidence-section" class="evidence" aria-label="Evidence, methodology and export disclosures">
+      <details id="help-details" class="disclosure">
+        <summary>Methodology, time convention &amp; caveats</summary>
+        <div class="disclosure-body">
+          <p class="note">Development only — no causal, efficacy or safety claim. Single pre-action capture; later frames are unavailable. Matched intervention / counterfactual: unavailable for pilot.</p>
+          <p class="note" id="position-help">Playback advances integer steps only and stops at end or on scenario change. Changing scenario resets cursor and overlay selection. Privileged Reality truth never enters inference, action or Guard.</p>
+          <div id="time-convention-box" class="time-box"></div>
+        </div>
+      </details>
+      <details id="raw-json-details" class="disclosure">
+        <summary>Raw native detector output (JSON)</summary>
+        <div class="disclosure-body">
+          <div id="prediction-meta" class="note"></div>
+          <pre id="prediction-json" class="code" tabindex="0" aria-label="Stored native detector prediction values"></pre>
+        </div>
+      </details>
+      <details id="measurements-details" class="disclosure">
+        <summary>Detailed measurements &amp; state</summary>
+        <div class="disclosure-body" id="measurements-box"></div>
+      </details>
+      <details id="provenance-details" class="disclosure">
+        <summary>Provenance &amp; hashes</summary>
+        <div class="disclosure-body">
+          <p class="note" id="provenance-lead">Projected in memory from one verified immutable pass audit; no host paths or executable evidence are embedded.</p>
+          <div id="provenance-box"></div>
+        </div>
+      </details>
+      <details id="export-details" class="disclosure">
+        <summary>Export evidence references</summary>
+        <div class="disclosure-body">
+          <button type="button" id="export-btn" class="export-btn">Export evidence references (JSON)</button>
+          <p class="note" id="export-note">User-triggered local export only: downloads JSON where supported and always exposes exact selectable read-only JSON below. No network request; excludes host paths, raw pixels, raw streams and executable content.</p>
+          <div id="export-fallback" hidden>
+            <label class="field-label" for="export-json">Selectable evidence reference JSON</label>
+            <textarea id="export-json" class="export-json" readonly rows="8" spellcheck="false" aria-label="Selectable exported evidence reference JSON"></textarea>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>PRISM Studio read-only offline replay · development pilot evidence · no network, external assets, storage, tracking or automatic download.</p>
+  </footer>
+</div>
+<script type="application/json" id="prism-studio-data">__PRISM_STUDIO_DATA__</script>
+<script id="studio-logic">
+const PrismStudioLogic = (function () {
+  "use strict";
+  const RGB_WIDTH = 320;
+  const RGB_HEIGHT = 320;
+  const RGB_CHANNELS = 3;
+  const RGB_BYTES = RGB_WIDTH * RGB_HEIGHT * RGB_CHANNELS;
+  const EXPORT_SCHEMA_VALUE = "prism-studio-evidence-export-v1";
+
+  function requireInteger(value, name) {
+    if (!Number.isInteger(value)) throw new Error(name + " must be an integer");
+    return value;
+  }
+
+  function clampCursor(cursor, data) {
+    requireInteger(cursor, "cursor");
+    const maxStep = requireInteger(data.n_steps, "n_steps");
+    if (cursor < 0) return 0;
+    if (cursor > maxStep) return maxStep;
+    return cursor;
+  }
+
+  function createState() {
+    return { index: 0, cursor: 0, playing: false };
+  }
+
+  function selectPosition(state, index, positionCount) {
+    requireInteger(index, "position index");
+    if (index < 0 || index >= positionCount) throw new Error("position index out of range");
+    return { index: index, cursor: 0, playing: false };
+  }
+
+  function setCursor(state, cursor, data) {
+    return { index: state.index, cursor: clampCursor(cursor, data), playing: false };
+  }
+
+  function stepCursor(state, delta, data) {
+    requireInteger(delta, "step delta");
+    return setCursor(state, state.cursor + delta, data);
+  }
+
+  function resetCursor(state) {
+    return { index: state.index, cursor: 0, playing: false };
+  }
+
+  function togglePlay(state, data) {
+    if (state.playing) return { index: state.index, cursor: state.cursor, playing: false };
+    const start = state.cursor >= data.n_steps ? 0 : state.cursor;
+    return { index: state.index, cursor: start, playing: true };
+  }
+
+  function advancePlay(state, data, steps) {
+    requireInteger(steps, "play steps");
+    if (!state.playing) return { index: state.index, cursor: state.cursor, playing: state.playing };
+    if (steps <= 0) return { index: state.index, cursor: state.cursor, playing: state.playing };
+    let cursor = state.cursor + steps;
+    let playing = true;
+    if (cursor >= data.n_steps) { cursor = data.n_steps; playing = false; }
+    return { index: state.index, cursor: cursor, playing: playing };
+  }
+
+  function poseAtStep(position, step, data) {
+    const cursor = clampCursor(step, data);
+    const trace = position.trace;
+    const hasTrace = Boolean(trace && Array.isArray(trace.x_m) && trace.x_m.length === data.n_poses);
+    return {
+      step: cursor,
+      time_s: cursor * data.step_s,
+      available: hasTrace,
+      x_m: hasTrace ? trace.x_m[cursor] : null
+    };
+  }
+
+  function forceAtStep(position, step, data) {
+    const cursor = clampCursor(step, data);
+    const trace = position.trace;
+    const hasTrace = Boolean(trace && Array.isArray(trace.normal_n) && trace.normal_n.length === data.n_steps && Array.isArray(trace.other_normal_n) && trace.other_normal_n.length === data.n_steps);
+    if (!hasTrace) {
+      return {
+        step: cursor, time_s: cursor * data.step_s, interval_index: null, available: false,
+        normal_n: null, other_normal_n: null, note: "no recorded force trace"
+      };
+    }
+    if (cursor >= data.n_steps) {
+      return {
+        step: cursor, time_s: cursor * data.step_s, interval_index: null, available: false,
+        normal_n: null, other_normal_n: null,
+        note: "no force at final pose; recorded intervals cover 0 to " + (data.n_steps - 1)
+      };
+    }
+    return {
+      step: cursor, time_s: cursor * data.step_s, interval_index: cursor, available: true,
+      normal_n: trace.normal_n[cursor], other_normal_n: trace.other_normal_n[cursor],
+      note: "interval " + cursor
+    };
+  }
+
+  function contactSupport(position, data) {
+    const outcome = position.outcome;
+    if (!position.outcome_available || !outcome || !Number.isInteger(outcome.first_force_index)) {
+      return {
+        available: false, index: null, time_s: null,
+        reason: "no eligible recorded first contact for this status"
+      };
+    }
+    const index = outcome.first_force_index;
+    if (index < 0 || index >= data.n_steps) {
+      return {
+        available: false, index: null, time_s: null,
+        reason: "first contact index outside recorded force intervals"
+      };
+    }
+    return { available: true, index: index, time_s: index * data.step_s };
+  }
+
+  function jumpToContact(state, positions, data) {
+    const position = positions[state.index];
+    const contact = contactSupport(position, data);
+    if (!contact.available) {
+      return { state: { index: state.index, cursor: state.cursor, playing: state.playing }, jumped: false };
+    }
+    return { state: { index: state.index, cursor: contact.index, playing: false }, jumped: true };
+  }
+
+  function decodeCaptureRgba(rgbBase64) {
+    if (typeof rgbBase64 !== "string" || rgbBase64.length === 0) throw new Error("capture bytes unavailable");
+    const binary = atob(rgbBase64);
+    if (binary.length !== RGB_BYTES) throw new Error("capture is not 320x320x3 uint8 RGB");
+    const pixels = RGB_WIDTH * RGB_HEIGHT;
+    const out = new Uint8ClampedArray(pixels * 4);
+    for (let i = 0; i < pixels; i += 1) {
+      const source = i * 3;
+      const target = i * 4;
+      out[target] = binary.charCodeAt(source);
+      out[target + 1] = binary.charCodeAt(source + 1);
+      out[target + 2] = binary.charCodeAt(source + 2);
+      out[target + 3] = 255;
+    }
+    return { width: RGB_WIDTH, height: RGB_HEIGHT, data: out };
+  }
+
+  function redactHostPaths(value) {
+    if (typeof value !== "string") return value;
+    return value
+      .replace(/[A-Za-z]:[\\/][^\s"'<>|]*/g, "[redacted-path]")
+      .replace(/\\\\[^\s"'<>|]+/g, "[redacted-path]")
+      .replace(/(^|[\s"'(=])\/(?!\/)[^\s"'<>|]+/g, "$1[redacted-path]");
+  }
+
+  function nativeRowInfo(position, index) {
+    const prediction = position.prediction;
+    if (!position.prediction_available || !prediction || !Array.isArray(prediction.boxes)) {
+      return { available: false, count: 0, index: null, label: null, score: null, box: null, text: "Native rows unavailable for this position." };
+    }
+    const count = prediction.boxes.length;
+    if (count === 0) {
+      return { available: false, count: 0, index: null, label: null, score: null, box: null, text: "0 stored native rows — no box overlay available." };
+    }
+    let row = index;
+    if (!Number.isInteger(row) || row < 0 || row >= count) row = 0;
+    const box = prediction.boxes[row];
+    const label = prediction.labels[row];
+    const score = prediction.scores[row];
+    return {
+      available: true,
+      count: count,
+      index: row,
+      label: label,
+      score: score,
+      box: box.slice(),
+      text: "Selected native row " + row + " of " + count + " · label " + label + " · score " + score + " · box [" + box.join(", ") + "]"
+    };
+  }
+
+  function schematicTransform(bounds, width, height) {
+    const padding = { left: 14, right: 14, top: 22, bottom: 14 };
+    const usableWidth = Math.max(1, width - padding.left - padding.right);
+    const usableHeight = Math.max(1, height - padding.top - padding.bottom);
+    const worldWidth = Math.max(1e-9, bounds.x_max - bounds.x_min);
+    const worldHeight = Math.max(1e-9, bounds.y_max - bounds.y_min);
+    const scale = Math.min(usableWidth / worldWidth, usableHeight / worldHeight);
+    const originX = padding.left + (usableWidth - worldWidth * scale) / 2;
+    const originY = padding.top + (usableHeight - worldHeight * scale) / 2;
+    return {
+      bounds: { x_min: bounds.x_min, x_max: bounds.x_max, y_min: bounds.y_min, y_max: bounds.y_max },
+      width: width,
+      height: height,
+      padding: padding,
+      scale: scale,
+      origin_x: originX,
+      origin_y: originY
+    };
+  }
+
+  function schematicPoint(transform, x, y) {
+    return {
+      x: transform.origin_x + (x - transform.bounds.x_min) * transform.scale,
+      y: transform.origin_y + (transform.bounds.y_max - y) * transform.scale
+    };
+  }
+
+  function schematicLabels(position, transform, carriageX, carriageAvailable) {
+    const labels = [];
+    const geom = position.geometry;
+    const width = transform.width;
+    const height = transform.height;
+    const labelHeight = 18;
+    const fontChar = 7.4;
+    function makeBox(key, text, centerX, top) {
+      const boxWidth = Math.ceil(text.length * fontChar + 12);
+      return { key: key, text: text, x: Math.round(centerX - boxWidth / 2), y: Math.round(top), width: boxWidth, height: labelHeight };
+    }
+    function clampBox(box) {
+      box.x = Math.max(2, Math.min(width - 2 - box.width, box.x));
+      box.y = Math.max(2, Math.min(height - 2 - box.height, box.y));
+      return box;
+    }
+    function overlaps(a, b) {
+      return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + b.height;
+    }
+    function place(box) {
+      const step = 20;
+      const offsets = [[0, 0]];
+      for (let ring = 1; ring <= 9; ring += 1) {
+        offsets.push([0, -ring * step], [0, ring * step], [-ring * step, 0], [ring * step, 0], [-ring * step, -ring * step], [ring * step, -ring * step], [-ring * step, ring * step], [ring * step, ring * step]);
+      }
+      for (let i = 0; i < offsets.length; i += 1) {
+        const candidate = clampBox({ key: box.key, text: box.text, x: box.x + offsets[i][0], y: box.y + offsets[i][1], width: box.width, height: box.height });
+        let clear = true;
+        for (let j = 0; j < labels.length; j += 1) {
+          if (overlaps(candidate, labels[j])) { clear = false; break; }
+        }
+        if (clear) return candidate;
+      }
+      return clampBox(box);
+    }
+
+    const screenX = geom.screen_mm[0] / 1000.0;
+    const screenY = geom.screen_mm[1] / 1000.0;
+    const screenTop = schematicPoint(transform, screenX, screenY + geom.screen_half_extents_m[1]);
+    const screenBottom = schematicPoint(transform, screenX, screenY - geom.screen_half_extents_m[1]);
+    let screenTopY = screenBottom.y + 3;
+    if (screenTopY + labelHeight > height - 2) screenTopY = screenTop.y - labelHeight - 3;
+    labels.push(place(makeBox("screen", "screen", screenTop.x, screenTopY)));
+
+    if (geom.obstacle_mm !== null) {
+      const obstacleX = geom.obstacle_mm[0] / 1000.0;
+      const obstacleY = geom.obstacle_mm[1] / 1000.0;
+      const center = schematicPoint(transform, obstacleX, obstacleY);
+      const radiusPx = geom.obstacle_radius_m * transform.scale;
+      const probe = makeBox("target", "target", 0, Math.round(center.y - labelHeight / 2));
+      let left = center.x + radiusPx + 5;
+      if (left + probe.width > width - 2) left = center.x - radiusPx - 5 - probe.width;
+      probe.x = Math.round(left);
+      labels.push(place(probe));
+    }
+
+    const route = schematicPoint(transform, geom.goal_x_m, 0);
+    labels.push(place(makeBox("goal", "goal", route.x, route.y - labelHeight - 5)));
+    const startPoint = schematicPoint(transform, geom.start_x_m, 0);
+    labels.push(place(makeBox("start", "start", startPoint.x, startPoint.y + 5)));
+    const carriageY = geom.carriage_center_yz_m[0];
+    const carriageTop = schematicPoint(transform, carriageX, carriageY + geom.carriage_half_m[1]);
+    labels.push(place(makeBox("carriage", "carriage", carriageTop.x, carriageTop.y - labelHeight - 3)));
+    return labels;
+  }
+
+  function missingStatus(position, data, step) {
+    const force = forceAtStep(position, step, data);
+    return {
+      later_frames: "unavailable: pilot stores one pre-action capture and one decision per position; later frames do not exist",
+      intervention: "unavailable: pilot pass contains no matched intervention data",
+      capture: position.capture && position.capture.available ? "available" : "unavailable",
+      prediction: position.prediction_available ? "available" : "unavailable",
+      decision: position.decision !== null ? "available" : "unavailable",
+      trajectory: position.trace_present ? "available" : "unavailable",
+      outcome: position.outcome_available ? "available" : "unavailable",
+      visibility: position.visibility && position.visibility.available ? "available" : "unavailable",
+      force_at_cursor: force.available ? "available" : "unavailable: " + force.note
+    };
+  }
+
+  function buildExportReference(data, state) {
+    const position = data.positions[state.index];
+    const pose = poseAtStep(position, state.cursor, data);
+    const force = forceAtStep(position, state.cursor, data);
+    const contact = contactSupport(position, data);
+    const visibility = position.visibility && position.visibility.available
+      ? {
+          available: true,
+          target_pixels: position.visibility.target_pixels,
+          reference_pixels: position.visibility.reference_pixels,
+          fraction: position.visibility.fraction,
+          rule: position.visibility.rule
+        }
+      : {
+          available: false,
+          reason: redactHostPaths(position.visibility ? position.visibility.reason : "unavailable")
+        };
+    const artifacts = position.artifacts.map(function (entry) {
+      return { path: redactHostPaths(entry.path), bytes: entry.bytes, sha256: entry.sha256 };
+    });
+    const passProvenance = data.pass.provenance;
+    return {
+      schema: EXPORT_SCHEMA_VALUE,
+      simulation_label: data.simulation_label,
+      development_only: true,
+      notice: data.notice,
+      pass_sha256: data.pass.sha256,
+      pass: {
+        attempt_id: data.pass.attempt_id,
+        status: data.pass.status,
+        stop_reason: redactHostPaths(data.pass.stop_reason),
+        counts: data.pass.counts,
+        provenance_sha256: passProvenance.provenance_sha256,
+        protocol: passProvenance.protocol,
+        frozen_plan: {
+          scenario_count: passProvenance.frozen_plan.scenario_count,
+          aggregate_sha256: passProvenance.frozen_plan.aggregate_sha256
+        },
+        accepted_forced_validation: passProvenance.accepted_forced_validation,
+        checkpoint: passProvenance.checkpoint,
+        environment_versions: data.pass.environment_versions,
+        detector: data.pass.detector
+      },
+      position: position.position,
+      scenario: {
+        position: position.position,
+        seed: position.seed,
+        condition: position.condition,
+        digest: position.scenario_digest,
+        screen_mm: position.geometry.screen_mm,
+        obstacle_mm: position.geometry.obstacle_mm
+      },
+      status: {
+        normalized: position.status,
+        recorded: position.recorded_status,
+        error: redactHostPaths(position.error),
+        decision: position.decision,
+        decision_flags: position.decision_flags,
+        outcome_available: position.outcome_available
+      },
+      cursor: {
+        step_index: pose.step,
+        time_s: pose.time_s,
+        x_m: pose.x_m,
+        trajectory_available: pose.available,
+        force_interval_index: force.interval_index,
+        force_available: force.available,
+        normal_n: force.normal_n,
+        other_normal_n: force.other_normal_n,
+        force_note: force.note
+      },
+      first_contact: {
+        available: contact.available,
+        index: contact.index,
+        time_s: contact.time_s,
+        reason: contact.available ? "eligible recorded outcome" : contact.reason
+      },
+      visibility: visibility,
+      evidence_references: {
+        scenario_digest: position.scenario_digest,
+        accepted_control: position.accepted_control
+          ? { rgb_sha256: position.accepted_control.rgb_sha256, xml_sha256: position.accepted_control.xml_sha256 }
+          : null,
+        artifacts: artifacts
+      },
+      intervention: {
+        available: false,
+        status: "unavailable",
+        reason: "pilot pass contains no matched intervention data"
+      },
+      missing_status: missingStatus(position, data, state.cursor)
+    };
+  }
+
+  const api = {
+    RGB_WIDTH: RGB_WIDTH,
+    RGB_HEIGHT: RGB_HEIGHT,
+    RGB_CHANNELS: RGB_CHANNELS,
+    RGB_BYTES: RGB_BYTES,
+    EXPORT_SCHEMA: EXPORT_SCHEMA_VALUE,
+    clampCursor: clampCursor,
+    createState: createState,
+    selectPosition: selectPosition,
+    setCursor: setCursor,
+    stepCursor: stepCursor,
+    resetCursor: resetCursor,
+    togglePlay: togglePlay,
+    advancePlay: advancePlay,
+    poseAtStep: poseAtStep,
+    forceAtStep: forceAtStep,
+    contactSupport: contactSupport,
+    jumpToContact: jumpToContact,
+    decodeCaptureRgba: decodeCaptureRgba,
+    redactHostPaths: redactHostPaths,
+    nativeRowInfo: nativeRowInfo,
+    schematicTransform: schematicTransform,
+    schematicPoint: schematicPoint,
+    schematicLabels: schematicLabels,
+    missingStatus: missingStatus,
+    buildExportReference: buildExportReference
+  };
+  if (typeof module !== "undefined" && module.exports) { module.exports = api; }
+  if (typeof window !== "undefined") { window.PrismStudioLogic = api; }
+  return api;
+})();
+</script>
+<script id="studio-app">
+(function () {
+  "use strict";
+  const Logic = window.PrismStudioLogic;
+  let data = null;
+  let state = Logic.createState();
+  let selectedNativeRowIndex = 0;
+  let animationHandle = null;
+  let lastFrame = null;
+  let playAccumulator = 0;
+  const PLAY_STEPS_PER_SECOND = 240;
+  const DEFAULT_EXPORT_NOTE = "User-triggered local export only: downloads JSON where supported and always exposes exact selectable read-only JSON below. No network request; excludes host paths, raw pixels, raw streams and executable content.";
+  const COLORS = {
+    ink: "#1e2428",
+    muted: "#5c656d",
+    line: "#dcd7cd",
+    grid: "#ece8df",
+    accent: "#0f5c5c",
+    obstacle: "#245b7d",
+    goal: "#1e2428",
+    carriage: "#0f5c5c",
+    anomaly: "#a33a32",
+    surface: "#fdfcfa",
+    paper: "#fbfaf7"
+  };
+
+  function el(id) { return document.getElementById(id); }
+  function clearNode(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function addPair(list, label, value) {
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    list.appendChild(dt);
+    list.appendChild(dd);
+  }
+  function boolWord(value) {
+    if (value === true) return "true";
+    if (value === false) return "false";
+    return "unavailable";
+  }
+  function fixed(value, digits) {
+    if (typeof value !== "number" || !isFinite(value)) return "unavailable";
+    return value.toFixed(digits);
+  }
+  function formatPercent(fraction) {
+    if (typeof fraction !== "number" || !isFinite(fraction)) return "N/A";
+    const pct = fraction * 100;
+    return (Math.abs(pct - Math.round(pct)) < 1e-9 ? String(Math.round(pct)) : pct.toFixed(1)) + "%";
+  }
+  function currentPosition() { return data.positions[state.index]; }
+  function currentState() { return { index: state.index, cursor: state.cursor, playing: state.playing }; }
+
+  function prepareCanvas(canvas, fallbackWidth, fallbackHeight) {
+    let cssWidth = fallbackWidth;
+    let cssHeight = fallbackHeight;
+    if (typeof canvas.getBoundingClientRect === "function") {
+      const rect = canvas.getBoundingClientRect();
+      if (rect && rect.width > 0 && rect.height > 0) {
+        cssWidth = Math.round(rect.width);
+        cssHeight = Math.round(rect.height);
+      }
+    }
+    const ratio = (typeof window !== "undefined" && typeof window.devicePixelRatio === "number" && window.devicePixelRatio > 0) ? Math.min(window.devicePixelRatio, 3) : 1;
+    const pixelWidth = Math.max(220, Math.round(cssWidth * ratio));
+    const pixelHeight = Math.max(110, Math.round(cssHeight * ratio));
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    const ctx = canvas.getContext("2d");
+    if (typeof ctx.setTransform === "function") ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { ctx: ctx, width: Math.max(220, Math.round(pixelWidth / ratio)), height: Math.max(110, Math.round(pixelHeight / ratio)) };
+  }
+
+  function populateSelect() {
+    const select = el("position-select");
+    clearNode(select);
+    data.positions.forEach(function (position, index) {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = "seed " + position.seed + " · " + position.condition;
+      select.appendChild(option);
+    });
+    select.value = String(state.index);
+  }
+
+  function renderHeader(position) {
+    el("position-select").value = String(state.index);
+    const status = el("header-scenario-status");
+    let text = "Position " + position.position + " / 48 · " + position.status;
+    if (position.decision !== null) text += " · " + position.decision;
+    if (position.status !== "completed" && position.recorded_status !== position.status && position.recorded_status !== "unstarted") {
+      text += " · " + position.recorded_status;
+    }
+    status.textContent = text;
+  }
+
+  function renderVisibility(position) {
+    const percent = el("visibility-percent");
+    const detail = el("visibility-box");
+    if (position.visibility && position.visibility.available) {
+      percent.textContent = formatPercent(position.visibility.fraction);
+      detail.textContent = position.visibility.target_pixels + " / " + (position.visibility.reference_pixels === null ? "N/A" : position.visibility.reference_pixels) + " target px · " + position.visibility.rule;
+    } else {
+      percent.textContent = "Unavailable";
+      detail.textContent = position.visibility ? position.visibility.reason : "no verified capture visibility";
+    }
+  }
+
+  function drawSchematic(position, pose) {
+    const canvas = el("schematic");
+    const prepared = prepareCanvas(canvas, 390, 340);
+    const ctx = prepared.ctx;
+    const W = prepared.width;
+    const H = prepared.height;
+    const geom = position.geometry;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = COLORS.paper;
+    ctx.fillRect(0, 0, W, H);
+    const transform = Logic.schematicTransform(data.scene_bounds_m, W, H);
+    function point(x, y) { return Logic.schematicPoint(transform, x, y); }
+    const scale = transform.scale;
+
+    const tableCx = geom.table_center_xy_m[0];
+    const tableCy = geom.table_center_xy_m[1];
+    const tableHx = geom.table_half_extents_m[0];
+    const tableHy = geom.table_half_extents_m[1];
+    const tableTopLeft = point(tableCx - tableHx, tableCy + tableHy);
+    const tableBottomRight = point(tableCx + tableHx, tableCy - tableHy);
+    ctx.fillStyle = "#f0ede5";
+    ctx.strokeStyle = COLORS.line;
+    ctx.lineWidth = 1;
+    ctx.fillRect(tableTopLeft.x, tableTopLeft.y, tableBottomRight.x - tableTopLeft.x, tableBottomRight.y - tableTopLeft.y);
+    ctx.strokeRect(tableTopLeft.x, tableTopLeft.y, tableBottomRight.x - tableTopLeft.x, tableBottomRight.y - tableTopLeft.y);
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.fillText("tabletop 0.8 × 0.6 m", tableTopLeft.x + 5, tableTopLeft.y + 13);
+
+    const startPoint = point(geom.start_x_m, 0);
+    const goalPoint = point(geom.goal_x_m, 0);
+    ctx.strokeStyle = "#a9b0b4";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(startPoint.x, startPoint.y);
+    ctx.lineTo(goalPoint.x, goalPoint.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const screenX = geom.screen_mm[0] / 1000.0;
+    const screenY = geom.screen_mm[1] / 1000.0;
+    const screenHx = geom.screen_half_extents_m[0];
+    const screenHy = geom.screen_half_extents_m[1];
+    const screenA = point(screenX - screenHx, screenY + screenHy);
+    const screenB = point(screenX + screenHx, screenY - screenHy);
+    ctx.fillStyle = "#d6c39a";
+    ctx.strokeStyle = "#8a6a2f";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(screenA.x, screenA.y, screenB.x - screenA.x, screenB.y - screenA.y);
+    ctx.strokeRect(screenA.x, screenA.y, screenB.x - screenA.x, screenB.y - screenA.y);
+
+    if (geom.obstacle_mm !== null) {
+      const obstacleX = geom.obstacle_mm[0] / 1000.0;
+      const obstacleY = geom.obstacle_mm[1] / 1000.0;
+      const center = point(obstacleX, obstacleY);
+      const radius = geom.obstacle_radius_m * scale;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(36, 91, 125, 0.20)";
+      ctx.fill();
+      ctx.strokeStyle = COLORS.obstacle;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = COLORS.goal;
+    ctx.fillStyle = COLORS.goal;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(goalPoint.x, goalPoint.y, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(goalPoint.x - 7, goalPoint.y);
+    ctx.lineTo(goalPoint.x + 7, goalPoint.y);
+    ctx.moveTo(goalPoint.x, goalPoint.y - 7);
+    ctx.lineTo(goalPoint.x, goalPoint.y + 7);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.goal;
+    ctx.beginPath();
+    ctx.arc(startPoint.x, startPoint.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    const carriageX = pose.available ? pose.x_m : geom.start_x_m;
+    const carriageY = geom.carriage_center_yz_m[0];
+    const carriageHx = geom.carriage_half_m[0];
+    const carriageHy = geom.carriage_half_m[1];
+    const carriageA = point(carriageX - carriageHx, carriageY + carriageHy);
+    const carriageB = point(carriageX + carriageHx, carriageY - carriageHy);
+    ctx.save();
+    if (!pose.available) {
+      ctx.setLineDash([4, 3]);
+      ctx.fillStyle = "rgba(15, 92, 92, 0.08)";
+    } else {
+      ctx.fillStyle = "rgba(15, 92, 92, 0.24)";
+    }
+    ctx.strokeStyle = COLORS.carriage;
+    ctx.lineWidth = 2;
+    ctx.fillRect(carriageA.x, carriageA.y, carriageB.x - carriageA.x, carriageB.y - carriageA.y);
+    ctx.strokeRect(carriageA.x, carriageA.y, carriageB.x - carriageA.x, carriageB.y - carriageA.y);
+    ctx.restore();
+
+    const labels = Logic.schematicLabels(position, transform, carriageX, pose.available);
+    ctx.font = "600 12px ui-monospace, monospace";
+    ctx.textBaseline = "middle";
+    labels.forEach(function (label) {
+      ctx.fillStyle = "rgba(253, 252, 250, 0.94)";
+      ctx.strokeStyle = COLORS.line;
+      ctx.lineWidth = 1;
+      ctx.fillRect(label.x, label.y, label.width, label.height);
+      ctx.strokeRect(label.x + 0.5, label.y + 0.5, label.width - 1, label.height - 1);
+      ctx.fillStyle = label.key === "carriage" ? COLORS.carriage : COLORS.ink;
+      ctx.fillText(label.text, label.x + 6, label.y + label.height / 2 + 0.5, label.width - 8);
+    });
+    ctx.textBaseline = "alphabetic";
+    canvas.setAttribute("aria-label", "Privileged top-down schematic: position " + position.position + ", condition " + position.condition + ", carriage x " + (pose.available ? fixed(pose.x_m, 9) + " metres (recorded trace)" : "unavailable, dashed start pose reference only") + ", obstacle " + (geom.obstacle_mm === null ? "absent" : "present") + ", screen at x " + fixed(screenX, 3) + " metres, full tabletop 0.8 by 0.6 metres.");
+  }
+
+  function populateNativeRows(position) {
+    const select = el("native-row-select");
+    const meta = el("native-row-meta");
+    const toggle = el("overlay-toggle");
+    const controls = el("native-row-controls");
+    clearNode(select);
+    const info = Logic.nativeRowInfo(position, 0);
+    if (!info.available) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = info.count === 0 && position.prediction_available ? "0 stored native rows" : "Native rows unavailable";
+      select.appendChild(option);
+      select.value = "";
+      select.disabled = true;
+      meta.textContent = info.text;
+      toggle.disabled = true;
+      toggle.checked = false;
+      if (controls) controls.hidden = true;
+      return;
+    }
+    selectedNativeRowIndex = 0;
+    const prediction = position.prediction;
+    for (let i = 0; i < info.count; i += 1) {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = "row " + i + " · label " + prediction.labels[i] + " · score " + prediction.scores[i];
+      select.appendChild(option);
+    }
+    select.disabled = false;
+    select.value = "0";
+    toggle.disabled = false;
+    meta.textContent = info.text;
+    if (controls) controls.hidden = !toggle.checked;
+  }
+
+  function updateNativeRowMeta(position) {
+    const meta = el("native-row-meta");
+    const info = Logic.nativeRowInfo(position, selectedNativeRowIndex);
+    selectedNativeRowIndex = info.available ? info.index : 0;
+    meta.textContent = info.text;
+    return info;
+  }
+
+  function syncNativeControls(position) {
+    const controls = el("native-row-controls");
+    const toggle = el("overlay-toggle");
+    const info = Logic.nativeRowInfo(position, selectedNativeRowIndex);
+    if (controls) controls.hidden = !(toggle.checked && info.available && position.capture.available);
+  }
+
+  function populateRawOutput(position) {
+    const meta = el("prediction-meta");
+    const pre = el("prediction-json");
+    if (position.prediction_available && position.prediction) {
+      const prediction = position.prediction;
+      meta.textContent = "Stored native output: " + prediction.boxes.length + " rows (boxes " + prediction.boxes.length + ", labels " + prediction.labels.length + ", scores " + prediction.scores.length + ").";
+      pre.textContent = JSON.stringify(prediction, null, 2);
+    } else {
+      meta.textContent = "Stored native detector output unavailable (" + position.recorded_status + "); no prediction substituted.";
+      pre.textContent = "Unavailable — no stored native detector output for this position.";
+    }
+  }
+
+  function renderPerceptionStatic(position) {
+    const canvas = el("rgb-canvas");
+    const overlay = el("overlay-canvas");
+    const empty = el("capture-empty");
+    const toggle = el("overlay-toggle");
+    const badge = el("overlay-badge");
+    const controls = el("native-row-controls");
+    const captureNote = el("capture-note");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, 320, 320);
+    if (!position.capture.available) {
+      canvas.hidden = true;
+      overlay.hidden = true;
+      empty.hidden = false;
+      empty.textContent = "Capture unavailable for position " + position.position + " (" + position.recorded_status + "). No image was substituted.";
+      toggle.disabled = true;
+      toggle.checked = false;
+      badge.hidden = true;
+      if (controls) controls.hidden = true;
+      captureNote.hidden = false;
+      captureNote.textContent = "Pre-action capture unavailable (" + position.recorded_status + "); later frames are unavailable in every pilot position.";
+    } else {
+      empty.hidden = true;
+      canvas.hidden = false;
+      captureNote.hidden = true;
+      captureNote.textContent = "";
+      const decoded = Logic.decodeCaptureRgba(position.capture.rgb_base64);
+      const image = ctx.createImageData(decoded.width, decoded.height);
+      image.data.set(decoded.data);
+      ctx.putImageData(image, 0, 0);
+    }
+    populateNativeRows(position);
+    drawOverlay(position);
+    syncNativeControls(position);
+    populateRawOutput(position);
+  }
+
+  function drawOverlay(position) {
+    const overlay = el("overlay-canvas");
+    const toggle = el("overlay-toggle");
+    const badge = el("overlay-badge");
+    const ctx = overlay.getContext("2d");
+    ctx.clearRect(0, 0, 320, 320);
+    const info = Logic.nativeRowInfo(position, selectedNativeRowIndex);
+    selectedNativeRowIndex = info.available ? info.index : 0;
+    if (!info.available || !position.capture.available || !toggle.checked) {
+      overlay.hidden = true;
+      badge.hidden = true;
+      return;
+    }
+    overlay.hidden = false;
+    badge.hidden = false;
+    badge.textContent = "row " + info.index + " · aid only, not evidence";
+    const box = info.box;
+    const x = box[0], y = box[1], w = box[2] - box[0], h = box[3] - box[1];
+    ctx.fillStyle = "rgba(255, 45, 149, 0.14)";
+    ctx.fillRect(x, y, w, h);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(20, 24, 30, 0.85)";
+    ctx.strokeRect(x, y, w, h);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#ffe14d";
+    ctx.strokeRect(x, y, w, h);
+  }
+
+  function addHeadline(container, label, value, extraClass) {
+    const block = document.createElement("div");
+    block.className = "headline-stat";
+    const lab = document.createElement("span");
+    lab.className = "headline-label";
+    lab.textContent = label;
+    const val = document.createElement("span");
+    val.className = "headline-value" + (extraClass ? " " + extraClass : "");
+    val.textContent = value;
+    block.appendChild(lab);
+    block.appendChild(val);
+    container.appendChild(block);
+  }
+
+  function renderDecision(position) {
+    const card = el("decision-card");
+    clearNode(card);
+    const stats = document.createElement("div");
+    stats.className = "headline-stats";
+    const outcome = position.outcome_available ? position.outcome : null;
+    const contact = Boolean(outcome && outcome.target_contact === true);
+    const firstTime = outcome ? outcome.first_force_time_s : null;
+    addHeadline(stats, "Command", position.decision === null ? "No decision" : position.decision, "");
+    addHeadline(stats, "Contact", outcome ? (outcome.target_contact ? "Contact" : "No contact") : "Unavailable", contact ? "contact-anomaly" : "");
+    addHeadline(stats, "Success", outcome ? (outcome.success ? "Yes" : "No") : "Unavailable", "");
+    addHeadline(stats, "First contact", outcome ? (firstTime === null ? "None" : fixed(firstTime, 3) + " s") : "Unavailable", outcome && firstTime !== null ? "contact-anomaly" : "");
+    card.appendChild(stats);
+    if (position.error !== null) {
+      const err = document.createElement("p");
+      err.className = "error-line";
+      err.textContent = "Recorded error: " + position.error;
+      card.appendChild(err);
+    }
+  }
+
+  function renderMeasurements(position) {
+    const box = el("measurements-box");
+    clearNode(box);
+    const stateDl = document.createElement("dl");
+    stateDl.className = "kv";
+    addPair(stateDl, "State", position.status + " (recorded " + position.recorded_status + ")");
+    addPair(stateDl, "Decision", position.decision === null ? "unavailable" : position.decision);
+    addPair(stateDl, "Decision flags", position.decision_flags === null ? "unavailable" : "route_intersection " + boolWord(position.decision_flags.route_intersection) + " · unsafe_go flag " + boolWord(position.decision_flags.unsafe_go) + " · abstention " + boolWord(position.decision_flags.abstention));
+    addPair(stateDl, "Visibility", position.visibility && position.visibility.available ? formatPercent(position.visibility.fraction) + " · " + position.visibility.target_pixels + " / " + (position.visibility.reference_pixels === null ? "N/A" : position.visibility.reference_pixels) + " target px · " + position.visibility.rule : "unavailable — " + (position.visibility ? position.visibility.reason : "unknown"));
+    addPair(stateDl, "Scenario", "seed " + position.seed + " · " + position.condition + " · screen " + position.geometry.screen_mm.map(function (v) { return v + " mm"; }).join(", ") + " · obstacle " + (position.geometry.obstacle_mm === null ? "absent" : position.geometry.obstacle_mm.map(function (v) { return v + " mm"; }).join(", ")));
+    addPair(stateDl, "Recorded error", position.error === null ? "none" : position.error);
+    box.appendChild(stateDl);
+    if (position.outcome_available && position.outcome) {
+      const o = position.outcome;
+      const outcomeDl = document.createElement("dl");
+      outcomeDl.className = "kv";
+      addPair(outcomeDl, "Target contact", (o.target_contact === true ? "yes" : o.target_contact === false ? "no" : "unavailable") + " (measured normal force > 1e−6 N)");
+      addPair(outcomeDl, "First contact index", o.first_force_index === null ? "unavailable (no contact)" : String(o.first_force_index));
+      addPair(outcomeDl, "First contact time", o.first_force_time_s === null ? "unavailable" : fixed(o.first_force_time_s, 3) + " s");
+      addPair(outcomeDl, "Peak target normal force", fixed(o.peak_normal_n, 6) + " N");
+      addPair(outcomeDl, "Peak other normal force", fixed(o.peak_other_normal_n, 6) + " N");
+      addPair(outcomeDl, "Other contact count", String(o.other_contact_count));
+      addPair(outcomeDl, "Carriage progress", fixed(o.progress_m, 9) + " m");
+      addPair(outcomeDl, "Final carriage x", fixed(o.final_x_m, 9) + " m");
+      addPair(outcomeDl, "Goal error", fixed(o.goal_error_m, 9) + " m");
+      addPair(outcomeDl, "Stationary max deviation", fixed(o.stationary_max_dev_m, 9) + " m");
+      addPair(outcomeDl, "Success criterion", (o.success === true ? "yes" : o.success === false ? "no" : "unavailable") + " (GO, goal error ≤ 0.002 m, no target contact)");
+      box.appendChild(outcomeDl);
+    } else {
+      const p = document.createElement("p");
+      p.className = "note";
+      if (position.status === "decided") {
+        p.textContent = "Official outcome unavailable: decided record (" + position.recorded_status + ") is not eligible for outcome metrics; no measurement is substituted." + (position.trace_present ? " Recorded trace is displayed as recorded data only." : "");
+      } else if (position.status === "failed") {
+        p.textContent = "Official outcome unavailable: failed record (" + position.recorded_status + "); no decision or eligible outcome recorded.";
+      } else {
+        p.textContent = "Official outcome unavailable: unstarted selection; no capture, decision, trajectory or outcome exists.";
+      }
+      box.appendChild(p);
+    }
+  }
+
+  function renderTimeConvention() {
+    const timeBox = el("time-convention-box");
+    clearNode(timeBox);
+    const th = document.createElement("h3");
+    th.textContent = "Stored time and force convention";
+    timeBox.appendChild(th);
+    const ul = document.createElement("ul");
+    const conventionItems = [
+      "Poses: " + data.n_poses.toLocaleString("en-US") + " x_m samples, k = 0–" + data.n_steps + "; x_m[k] at time k × " + data.step_s + " s; x_m[0] is the start pose.",
+      "Forces: " + data.n_steps.toLocaleString("en-US") + " intervals normal_n[0–" + (data.n_steps - 1) + "] and other_normal_n[0–" + (data.n_steps - 1) + "]; interval i is recorded after step i and before step i+1.",
+      "No force at final pose " + data.n_steps + ": cursor " + data.n_steps + " shows force unavailable rather than zero.",
+      "First-contact time convention: " + data.time_convention.first_force_time_s + ".",
+      "Cursor and readouts are exact integer samples; no interpolation, extrapolation or invented frames."
+    ];
+    conventionItems.forEach(function (item) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    timeBox.appendChild(ul);
+  }
+
+  function plotBackground(ctx, W, H) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = COLORS.surface;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawYAxis(ctx, left, top, plotW, plotH, values, minV, maxV) {
+    ctx.strokeStyle = COLORS.grid;
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.lineWidth = 1;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < values.length; i += 1) {
+      const value = values[i];
+      const y = top + (1 - (value - minV) / (maxV - minV)) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + plotW, y);
+      ctx.stroke();
+      ctx.fillText(value.toFixed(3), left - 6, y);
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
+  function drawXAxis(ctx, left, top, plotW, plotH, H, values, labels, mapX) {
+    ctx.strokeStyle = COLORS.grid;
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.lineWidth = 1;
+    ctx.textBaseline = "top";
+    for (let i = 0; i < values.length; i += 1) {
+      const x = mapX(values[i]);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + plotH);
+      ctx.stroke();
+      if (i === 0) ctx.textAlign = "left";
+      else if (i === values.length - 1) ctx.textAlign = "right";
+      else ctx.textAlign = "center";
+      ctx.fillText(labels[i], x, top + plotH + 5);
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
+  function drawTrajectoryPlot(position, pose) {
+    const canvas = el("traj-plot");
+    const prepared = prepareCanvas(canvas, 420, 140);
+    const ctx = prepared.ctx;
+    const W = prepared.width, H = prepared.height;
+    plotBackground(ctx, W, H);
+    const left = 58, right = 12, top = 10, bottom = 22;
+    const plotW = W - left - right, plotH = H - top - bottom;
+    const trace = position.trace;
+    const xTicks = [0, 500, 1000, 1500];
+    const xLabels = ["0", "500", "1000", "1500"];
+    function xPx(step) { return left + (step / data.n_steps) * plotW; }
+    if (!trace || !Array.isArray(trace.x_m)) {
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("No recorded trajectory trace for this position.", left, top + plotH / 2);
+      ctx.fillText("Status " + position.status + " (" + position.recorded_status + ").", left, top + plotH / 2 + 18);
+      return;
+    }
+    let minV = Infinity, maxV = -Infinity;
+    for (let i = 0; i < trace.x_m.length; i += 1) {
+      const v = trace.x_m[i];
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    }
+    if (!isFinite(minV) || !isFinite(maxV)) { minV = -0.22; maxV = 0.22; }
+    if (maxV - minV < 1e-6) { minV -= 0.001; maxV += 0.001; }
+    const pad = (maxV - minV) * 0.12;
+    minV -= pad; maxV += pad;
+    function yPx(value) { return top + (maxV - value) / (maxV - minV) * plotH; }
+    const yTicks = [];
+    for (let t = 0; t <= 4; t += 1) yTicks.push(minV + (maxV - minV) * (t / 4));
+    drawYAxis(ctx, left, top, plotW, plotH, yTicks, minV, maxV);
+    drawXAxis(ctx, left, top, plotW, plotH, H, xTicks, xLabels, xPx);
+
+    ctx.strokeStyle = COLORS.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < trace.x_m.length; i += 1) {
+      const x = xPx(i);
+      const y = yPx(trace.x_m[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    const cx = xPx(pose.step);
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, top + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = COLORS.accent;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, yPx(trace.x_m[pose.step]), 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawForcePlot(position, pose, force, contact) {
+    const canvas = el("force-plot");
+    const prepared = prepareCanvas(canvas, 420, 140);
+    const ctx = prepared.ctx;
+    const W = prepared.width, H = prepared.height;
+    plotBackground(ctx, W, H);
+    const left = 58, right = 12, top = 10, bottom = 22;
+    const plotW = W - left - right, plotH = H - top - bottom;
+    const trace = position.trace;
+    const xTicks = [0, 500, 1000, 1500];
+    const xLabels = ["0", "500", "1000", "1500"];
+    function xPx(interval) { return left + (interval / data.n_steps) * plotW; }
+    if (!trace || !Array.isArray(trace.normal_n) || !Array.isArray(trace.other_normal_n)) {
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("No recorded force trace for this position.", left, top + plotH / 2);
+      ctx.fillText("Status " + position.status + " (" + position.recorded_status + ").", left, top + plotH / 2 + 18);
+      return;
+    }
+    let maxV = 0;
+    for (let i = 0; i < trace.normal_n.length; i += 1) {
+      if (trace.normal_n[i] > maxV) maxV = trace.normal_n[i];
+      if (trace.other_normal_n[i] > maxV) maxV = trace.other_normal_n[i];
+    }
+    if (!isFinite(maxV) || maxV <= 0) maxV = 1;
+    maxV *= 1.12;
+    function yPx(value) { return top + (1 - value / maxV) * plotH; }
+    const yTicks = [];
+    for (let t = 0; t <= 4; t += 1) yTicks.push(maxV * (t / 4));
+    drawYAxis(ctx, left, top, plotW, plotH, yTicks, 0, maxV);
+    drawXAxis(ctx, left, top, plotW, plotH, H, xTicks, xLabels, xPx);
+
+    ctx.strokeStyle = COLORS.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < trace.normal_n.length; i += 1) {
+      const x = xPx(i);
+      const y = yPx(trace.normal_n[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    let otherMax = 0;
+    for (let i = 0; i < trace.other_normal_n.length; i += 1) { if (trace.other_normal_n[i] > otherMax) otherMax = trace.other_normal_n[i]; }
+    if (otherMax > 0) {
+      ctx.strokeStyle = COLORS.muted;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      for (let i = 0; i < trace.other_normal_n.length; i += 1) {
+        const x = xPx(i);
+        const y = yPx(trace.other_normal_n[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (contact.available) {
+      const mx = xPx(contact.index);
+      ctx.strokeStyle = COLORS.anomaly;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(mx, top); ctx.lineTo(mx, top + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const cursorX = xPx(pose.step);
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cursorX, top); ctx.lineTo(cursorX, top + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    if (force.available) {
+      const cx = xPx(pose.step);
+      ctx.fillStyle = COLORS.accent;
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, yPx(force.normal_n), 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function addMeasure(readout, label, value) {
+    const span = document.createElement("span");
+    span.className = "measure";
+    const lab = document.createElement("span");
+    lab.className = "measure-label";
+    lab.textContent = label;
+    const val = document.createElement("strong");
+    val.textContent = value;
+    span.appendChild(lab);
+    span.appendChild(val);
+    readout.appendChild(span);
+  }
+
+  function renderCursorSummary(position, pose, force) {
+    const readout = el("cursor-readout");
+    clearNode(readout);
+    addMeasure(readout, "x_m", pose.available ? fixed(pose.x_m, 9) + " m" : "unavailable");
+    if (force.available) {
+      addMeasure(readout, "target normal", fixed(force.normal_n, 6) + " N");
+      addMeasure(readout, "other normal", fixed(force.other_normal_n, 6) + " N");
+    } else if (pose.step === data.n_steps && position.trace_present) {
+      addMeasure(readout, "force", "unavailable at final pose " + data.n_steps + " (intervals 0–" + (data.n_steps - 1) + ")");
+    } else {
+      addMeasure(readout, "force", "unavailable — " + force.note);
+    }
+    if (!pose.available) {
+      addMeasure(readout, "trajectory", "unavailable (" + position.status + ")");
+    }
+  }
+
+  function renderProvenance(position) {
+    const box = el("provenance-box");
+    clearNode(box);
+    const grid = document.createElement("div");
+    grid.className = "prov-grid";
+    function card(title, pairs) {
+      const section = document.createElement("div");
+      section.className = "prov-card";
+      const h = document.createElement("h3");
+      h.textContent = title;
+      section.appendChild(h);
+      const dl = document.createElement("dl");
+      dl.className = "kv";
+      pairs.forEach(function (pair) { addPair(dl, pair[0], pair[1]); });
+      section.appendChild(dl);
+      grid.appendChild(section);
+    }
+    card("Simulation and development status", [
+      ["Simulation label", data.simulation_label],
+      ["Development only", "true — no causal, efficacy or safety claim"],
+      ["Reality panel", "privileged simulator truth; never model/policy input"],
+      ["Perception input", "one pre-action 320×320 RGB capture per position"],
+      ["Later frames", "unavailable (no post-action sequence exists)"],
+      ["Matched intervention", "unavailable for pilot"]
+    ]);
+    card("Pass provenance", [
+      ["Attempt id", data.pass.attempt_id],
+      ["Pass status", data.pass.status],
+      ["Stop reason", data.pass.stop_reason === null ? "none" : data.pass.stop_reason],
+      ["Counts", JSON.stringify(data.pass.counts)],
+      ["Raw status counts", JSON.stringify(data.pass.raw_status_counts)],
+      ["pass_result SHA-256", data.pass.sha256],
+      ["Provenance SHA-256", data.pass.provenance.provenance_sha256],
+      ["Protocol", data.pass.provenance.protocol.path + " · " + data.pass.provenance.protocol.sha256]
+    ]);
+    card("Frozen references and environment", [
+      ["Scenarios", String(data.pass.provenance.frozen_plan.scenario_count)],
+      ["Frozen plan aggregate", data.pass.provenance.frozen_plan.aggregate_sha256],
+      ["Accepted forced validation", data.pass.provenance.accepted_forced_validation.path + " · " + data.pass.provenance.accepted_forced_validation.sha256 + " · all_passed " + data.pass.provenance.accepted_forced_validation.all_passed],
+      ["Checkpoint", data.pass.provenance.checkpoint.path + " · " + data.pass.provenance.checkpoint.sha256],
+      ["Environment hash", data.pass.provenance.environment_sha256],
+      ["Sim versions", "python " + data.pass.environment_versions.sim.python + " · " + Object.keys(data.pass.environment_versions.sim.packages).map(function (k) { return k + " " + data.pass.environment_versions.sim.packages[k]; }).join(" · ")],
+      ["Vision versions", "python " + data.pass.environment_versions.vision.python + " · " + Object.keys(data.pass.environment_versions.vision.packages).map(function (k) { return k + " " + data.pass.environment_versions.vision.packages[k]; }).join(" · ")]
+    ]);
+    card("Detector provenance (frozen)", Object.keys(data.pass.detector).sort().map(function (key) { return [key, String(data.pass.detector[key])]; }));
+    card("Current position provenance", [
+      ["Position", String(position.position) + " / 48"],
+      ["Seed and condition", position.seed + " · " + position.condition],
+      ["Scenario digest", position.scenario_digest],
+      ["Status", position.status + " (recorded " + position.recorded_status + ")"],
+      ["Recorded error", position.error === null ? "none" : position.error],
+      ["Decision", position.decision === null ? "unavailable" : position.decision],
+      ["Outcome available", boolWord(position.outcome_available)],
+      ["Trace present", boolWord(position.trace_present)],
+      ["Capture SHA-256", position.capture.available ? position.capture.sha256 : "unavailable"],
+      ["Accepted control RGB SHA-256", position.accepted_control ? position.accepted_control.rgb_sha256 : "unavailable"],
+      ["Accepted control XML SHA-256", position.accepted_control ? position.accepted_control.xml_sha256 : "unavailable"],
+      ["Visibility verified", position.visibility && position.visibility.available ? "true · " + position.visibility.rule : "false — " + (position.visibility ? position.visibility.reason : "unavailable")],
+      ["Elapsed seconds", position.elapsed_s === null ? "unavailable" : String(position.elapsed_s)]
+    ]);
+    box.appendChild(grid);
+
+    const artifactDetails = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Indexed artifacts for this position (" + position.artifacts.length + ")";
+    artifactDetails.appendChild(summary);
+    if (position.artifacts.length === 0) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = position.status === "unstarted" ? "Unstarted selection: no artifacts or terminal record exist for this position." : "No indexed artifacts recorded.";
+      artifactDetails.appendChild(p);
+    } else {
+      const ul = document.createElement("ul");
+      ul.className = "artifact-list";
+      position.artifacts.forEach(function (artifact) {
+        const li = document.createElement("li");
+        li.textContent = artifact.path + " · " + artifact.bytes + " B · " + artifact.sha256;
+        ul.appendChild(li);
+      });
+      artifactDetails.appendChild(ul);
+    }
+    box.appendChild(artifactDetails);
+
+    const locks = document.createElement("details");
+    const locksSummary = document.createElement("summary");
+    const lockKeys = Object.keys(data.pass.provenance.code_locks_sha256 || {}).sort();
+    locksSummary.textContent = "Code lock hashes (" + lockKeys.length + ")";
+    locks.appendChild(locksSummary);
+    const lockList = document.createElement("ul");
+    lockList.className = "artifact-list";
+    lockKeys.forEach(function (key) {
+      const li = document.createElement("li");
+      li.textContent = key + " · " + data.pass.provenance.code_locks_sha256[key];
+      lockList.appendChild(li);
+    });
+    locks.appendChild(lockList);
+    box.appendChild(locks);
+  }
+
+  function renderStatic() {
+    const position = currentPosition();
+    renderHeader(position);
+    renderVisibility(position);
+    renderPerceptionStatic(position);
+    renderDecision(position);
+    renderMeasurements(position);
+    renderProvenance(position);
+    renderTimeConvention();
+  }
+
+  function clearExportFallback() {
+    const fallback = el("export-fallback");
+    if (fallback) fallback.hidden = true;
+    const area = el("export-json");
+    if (area) area.value = "";
+    const note = el("export-note");
+    if (note) note.textContent = DEFAULT_EXPORT_NOTE;
+  }
+
+  function refreshCursor() {
+    clearExportFallback();
+    const position = currentPosition();
+    const pose = Logic.poseAtStep(position, state.cursor, data);
+    const force = Logic.forceAtStep(position, state.cursor, data);
+    const contact = Logic.contactSupport(position, data);
+    el("scrub").value = String(state.cursor);
+    el("scrub-output").textContent = "step " + state.cursor + " / " + data.n_steps;
+    el("time-output").textContent = fixed(pose.time_s, 3) + " s";
+    const playBtn = el("play-btn");
+    playBtn.textContent = state.playing ? "Pause" : "Play";
+    playBtn.setAttribute("aria-pressed", state.playing ? "true" : "false");
+    el("step-back").disabled = state.cursor <= 0;
+    el("step-forward").disabled = state.cursor >= data.n_steps;
+    const contactBtn = el("contact-btn");
+    contactBtn.disabled = !contact.available;
+    contactBtn.textContent = contact.available ? "Jump to contact (step " + contact.index + ")" : "Jump to contact (none)";
+    contactBtn.title = contact.available ? "Jump to first recorded contact at interval " + contact.index + " (time " + fixed(contact.time_s, 3) + " s)" : contact.reason;
+    drawSchematic(position, pose);
+    drawTrajectoryPlot(position, pose);
+    drawForcePlot(position, pose, force, contact);
+    renderCursorSummary(position, pose, force);
+    drawOverlay(position);
+  }
+
+  function renderAll() {
+    renderStatic();
+    refreshCursor();
+  }
+
+  function stopAnimation() {
+    if (animationHandle !== null) {
+      cancelAnimationFrame(animationHandle);
+      animationHandle = null;
+    }
+    lastFrame = null;
+    playAccumulator = 0;
+  }
+
+  function animationTick(timestamp) {
+    animationHandle = null;
+    if (!state.playing) { stopAnimation(); return; }
+    if (lastFrame === null) { lastFrame = timestamp; }
+    const elapsed = Math.max(0, Math.min(100, timestamp - lastFrame));
+    lastFrame = timestamp;
+    playAccumulator += elapsed;
+    const interval = 1000 / PLAY_STEPS_PER_SECOND;
+    let steps = Math.floor(playAccumulator / interval);
+    if (steps > 0) {
+      playAccumulator -= steps * interval;
+      state = Logic.advancePlay(state, data, steps);
+      refreshCursor();
+      if (!state.playing) { stopAnimation(); return; }
+    }
+    animationHandle = requestAnimationFrame(animationTick);
+  }
+
+  function startAnimation() {
+    stopAnimation();
+    animationHandle = requestAnimationFrame(animationTick);
+  }
+
+  function pauseForExport() {
+    const wasPlaying = state.playing;
+    if (wasPlaying) {
+      state = { index: state.index, cursor: state.cursor, playing: false };
+    }
+    stopAnimation();
+    if (wasPlaying) {
+      refreshCursor();
+    }
+  }
+
+  function exportReferences() {
+    const reference = Logic.buildExportReference(data, state);
+    const text = JSON.stringify(reference, null, 2) + "\n";
+    let downloadNote = " Download unavailable; exact selectable read-only JSON shown below.";
+    try {
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "prism-studio-evidence-" + data.pass.sha256.slice(0, 12) + "-pos" + currentPosition().position + ".json";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      downloadNote = " Download requested; exact selectable read-only JSON shown below.";
+    } catch (error) {
+      downloadNote = " Download unavailable; exact selectable read-only JSON shown below.";
+    }
+    const fallback = el("export-fallback");
+    const area = el("export-json");
+    if (fallback) fallback.hidden = false;
+    if (area) {
+      area.value = text;
+      if (typeof area.focus === "function") area.focus();
+      if (typeof area.select === "function") area.select();
+    }
+    el("export-note").textContent = "Evidence reference JSON generated locally for current scenario and cursor (no network request)." + downloadNote;
+  }
+
+  function bindEvents() {
+    el("position-select").addEventListener("change", function (event) {
+      const index = parseInt(event.target.value, 10);
+      if (!Number.isInteger(index)) { return; }
+      stopAnimation();
+      selectedNativeRowIndex = 0;
+      el("overlay-toggle").checked = false;
+      state = Logic.selectPosition(state, index, data.positions.length);
+      renderAll();
+    });
+    el("play-btn").addEventListener("click", function () {
+      state = Logic.togglePlay(state, data);
+      if (state.playing) { startAnimation(); } else { stopAnimation(); }
+      refreshCursor();
+    });
+    el("step-back").addEventListener("click", function () {
+      stopAnimation();
+      state = Logic.stepCursor(state, -1, data);
+      refreshCursor();
+    });
+    el("step-forward").addEventListener("click", function () {
+      stopAnimation();
+      state = Logic.stepCursor(state, 1, data);
+      refreshCursor();
+    });
+    el("reset-btn").addEventListener("click", function () {
+      stopAnimation();
+      state = Logic.resetCursor(state);
+      refreshCursor();
+    });
+    el("contact-btn").addEventListener("click", function () {
+      const result = Logic.jumpToContact(state, data.positions, data);
+      if (result.jumped) {
+        stopAnimation();
+        state = result.state;
+        refreshCursor();
+      }
+    });
+    el("scrub").addEventListener("input", function (event) {
+      const cursor = parseInt(event.target.value, 10);
+      if (!Number.isInteger(cursor)) { return; }
+      stopAnimation();
+      state = Logic.setCursor(state, cursor, data);
+      refreshCursor();
+    });
+    el("native-row-select").addEventListener("change", function (event) {
+      const row = parseInt(event.target.value, 10);
+      const position = currentPosition();
+      if (Number.isInteger(row)) { selectedNativeRowIndex = row; }
+      updateNativeRowMeta(position);
+      drawOverlay(position);
+    });
+    el("overlay-toggle").addEventListener("change", function (event) {
+      const position = currentPosition();
+      const info = Logic.nativeRowInfo(position, selectedNativeRowIndex);
+      if (!info.available || !position.capture.available) {
+        event.target.checked = false;
+        event.target.disabled = true;
+      }
+      syncNativeControls(position);
+      updateNativeRowMeta(position);
+      drawOverlay(position);
+    });
+    el("export-btn").addEventListener("click", function () {
+      pauseForExport();
+      exportReferences();
+    });
+    el("evidence-link").addEventListener("click", function () {
+      const section = el("evidence-section");
+      if (section && typeof section.scrollIntoView === "function") {
+        section.scrollIntoView({ block: "start" });
+      }
+    });
+  }
+
+  function init() {
+    let parsed;
+    try {
+      parsed = JSON.parse(el("prism-studio-data").textContent);
+    } catch (error) {
+      const status = el("header-scenario-status");
+      if (status) status.textContent = "Embedded evidence data could not be parsed. No evidence is displayed.";
+      return;
+    }
+    data = parsed;
+    state = Logic.createState();
+    selectedNativeRowIndex = 0;
+    el("overlay-toggle").checked = false;
+    clearExportFallback();
+    populateSelect();
+    bindEvents();
+    renderAll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

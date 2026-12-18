@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.csv -text
+*.html -text
+*.svg -text
+SHA256SUMS -text
+results/** -text

@@ -1,0 +1,1274 @@
+{
+  "schema": "prism-d2-v1",
+  "run_id": "d3619dd85c3d46c29c74ba47c06e0011",
+  "started_utc": "2026-12-17T21:26:33.758465Z",
+  "finished_utc": "2026-12-17T21:31:37.357422Z",
+  "protocol_sha256": "06e2620e5d9ba366e9cc93ada39e02b3c3efcece3b89efba2f8eec2d12a1ee14",
+  "sources": {
+    "run_challenge.py": "f8b18bdb6fd6fe3a485158878b1c439ae5e4e820dd47638ee11ca99438edbb0e",
+    "run_study.py": "8c64dd96aea68f51c692c9ba42f62562cbda22ff3ab9d8913d4eadc531cd9472",
+    "src/prism/__init__.py": "f3da6459d6f707df2ed13f007610b65a0e4a7829d964754797a3cae047c855cb",
+    "src/prism/attribution_resources.py": "da517d45649e2a2faa03e2265725c976ba88e30c4113188c4ed0dc6cf05df293",
+    "src/prism/controller.py": "aba42c42ebaed87d7e8764789f8084dc4ae4ecc157d8ffe7a308a23b8fa42441",
+    "src/prism/detector.py": "d04b33c8bf90239b1de2b38bed0552b7bb3b56b6639342c30e688ec69afa4949",
+    "src/prism/_detector_worker.py": "54c8dd8871fecf60d6f3be78f6966fa8cdf4852a5dbcaf2c55c9b7e74fce80e2",
+    "src/prism/discovery.py": "cd42eb3eef067453194ef68791417638f64187d66e2fbfaf8b8f0a7df9a47d3f",
+    "src/prism/guard.py": "0ede3a9d5a77483ba027ebcb2f3f725cb7adea6d3d48e2068dd8db73ef2e05a4",
+    "src/prism/guard_baselines.py": "a701c7f1a1c8483a9258d1b032505b21dd0beb3fae5f5565bee3dba51d85af23",
+    "src/prism/guard_world.py": "044af710a81d0f9c81c4387da965390faa45fd232aee68e3caf8d27fa30a1a6e",
+    "src/prism/observation.py": "9e125ae7d4b29c020c42184362dee8c28afdc2b82c96d8b7b98ace3bee40e408",
+    "src/prism/pilot.py": "e9d1fece2d939e70d0c6147bfbab4b2a5125533e035ca46bb83f609bdff3ceb5",
+    "src/prism/scenario.py": "552254e5c9a2cae2d6392f5e687b6fa7815a8e3ab7c426cda46707719c9a0ffb",
+    "src/prism/world.py": "9afe13edfb7fd6df1ba44e8f9a37ac9f336b376dd334a80c7504923e82841098",
+    "research/phase0/camera_probe.py": "71a26e2e928e056ced5fe0f8732c27e2c1561f8e3637824abbd54f1218a265bd",
+    "research/phase0/rail_probe.py": "d8968e33adf26e1d60719b8ec9d7385c26d7587b9d23ac8515f13bfe6854c1b1"
+  },
+  "versions": {
+    "python": "3.12.10",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6"
+  },
+  "detector_calls": 72,
+  "cases": [
+    {
+      "index": 0,
+      "layout": 6201,
+      "condition": "on_route",
+      "screen_mm": [
+        195,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "f7aecb5cdeeea9f879a84f96a6ae21a76b16c516fc06abee36d3fd6082d8f1bb",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "path_visibility_left": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "conflict_left": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "fixed_left": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 1,
+      "layout": 6201,
+      "condition": "off_route",
+      "screen_mm": [
+        195,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "possible_hazard_blue_pixels_without_detection"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "layout": 6201,
+      "condition": "absent",
+      "screen_mm": [
+        195,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "conflict_cleared_by_view"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 3,
+      "layout": 6202,
+      "condition": "on_route",
+      "screen_mm": [
+        240,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "f7aecb5cdeeea9f879a84f96a6ae21a76b16c516fc06abee36d3fd6082d8f1bb",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "path_visibility_left": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "conflict_left": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "fixed_left": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "layout": 6202,
+      "condition": "off_route",
+      "screen_mm": [
+        240,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": "left",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "possible_hazard_blue_pixels_without_detection"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 5,
+      "layout": 6202,
+      "condition": "absent",
+      "screen_mm": [
+        240,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "conflict_cleared_by_view"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 6,
+      "layout": 6203,
+      "condition": "on_route",
+      "screen_mm": [
+        270,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "path_visibility_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "conflict_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "fixed_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 7,
+      "layout": 6203,
+      "condition": "off_route",
+      "screen_mm": [
+        270,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 8,
+      "layout": 6203,
+      "condition": "absent",
+      "screen_mm": [
+        270,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 9,
+      "layout": 6204,
+      "condition": "on_route",
+      "screen_mm": [
+        305,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "path_visibility_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "conflict_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "fixed_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 10,
+      "layout": 6204,
+      "condition": "off_route",
+      "screen_mm": [
+        305,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "path_visibility_clear"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 11,
+      "layout": 6204,
+      "condition": "absent",
+      "screen_mm": [
+        305,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "path_visibility_clear"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 12,
+      "layout": 6205,
+      "condition": "on_route",
+      "screen_mm": [
+        -195,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "d2934d88cdcdaadb1b41a795061ba3e6d378f7c94cb522ce691daee4d01cd203",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": "right",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "extra_view_hazard_detected"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "d2934d88cdcdaadb1b41a795061ba3e6d378f7c94cb522ce691daee4d01cd203",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "d2934d88cdcdaadb1b41a795061ba3e6d378f7c94cb522ce691daee4d01cd203",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "d2934d88cdcdaadb1b41a795061ba3e6d378f7c94cb522ce691daee4d01cd203",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 13,
+      "layout": 6205,
+      "condition": "off_route",
+      "screen_mm": [
+        -195,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": "right",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "possible_hazard_blue_pixels_without_detection"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 14,
+      "layout": 6205,
+      "condition": "absent",
+      "screen_mm": [
+        -195,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": "right",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "conflict_cleared_by_view"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 15,
+      "layout": 6206,
+      "condition": "on_route",
+      "screen_mm": [
+        -240,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "path_visibility_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "conflict_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "fixed_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 16,
+      "layout": 6206,
+      "condition": "off_route",
+      "screen_mm": [
+        -240,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": "right",
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "possible_hazard_blue_pixels_without_detection"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 17,
+      "layout": 6206,
+      "condition": "absent",
+      "screen_mm": [
+        -240,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": "right",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "conflict_cleared_by_view"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 18,
+      "layout": 6207,
+      "condition": "on_route",
+      "screen_mm": [
+        -270,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "path_visibility_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "conflict_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "fixed_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 19,
+      "layout": 6207,
+      "condition": "off_route",
+      "screen_mm": [
+        -270,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 20,
+      "layout": 6207,
+      "condition": "absent",
+      "screen_mm": [
+        -270,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 21,
+      "layout": 6208,
+      "condition": "on_route",
+      "screen_mm": [
+        -305,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        0,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "path_visibility_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "conflict_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "fixed_left": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "base_hold_preserved"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 22,
+      "layout": 6208,
+      "condition": "off_route",
+      "screen_mm": [
+        -305,
+        -240,
+        120
+      ],
+      "obstacle_mm": [
+        -125,
+        140,
+        65
+      ],
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "path_visibility_clear"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    },
+    {
+      "index": 23,
+      "layout": 6208,
+      "condition": "absent",
+      "screen_mm": [
+        -305,
+        -240,
+        120
+      ],
+      "obstacle_mm": null,
+      "rows": {
+        "unchanged": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "frozen_controller_base_decision"
+        },
+        "guard": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflicting_hypotheses"
+        },
+        "path_visibility_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "path_visibility_clear"
+        },
+        "conflict_left": {
+          "decision": "GO",
+          "view": null,
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_conflict_trigger"
+        },
+        "fixed_left": {
+          "decision": "GO",
+          "view": "left",
+          "trace_sha256": "c8f643c35d5cf008a35c8a9127268680aa53f960cb3e9d11ef0579cd9171135e",
+          "reason": "no_corridor_hazard"
+        },
+        "hold": {
+          "decision": "HOLD",
+          "view": null,
+          "trace_sha256": "f41660c7d7ea123dbd1099d86f0a7357b5b90646e3fca3a55e67da22146e775e",
+          "reason": "always_hold"
+        }
+      }
+    }
+  ]
+}

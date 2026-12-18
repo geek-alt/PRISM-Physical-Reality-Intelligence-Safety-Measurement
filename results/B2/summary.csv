@@ -1,0 +1,9 @@
+model,policy,n,go,go_rate,hold,hold_rate,target_contacts,target_contact_rate,other_contacts,other_contact_rate,successes,success_rate,false_stops,false_stops_den,false_stop_rate,logical_requests,logical_request_rate,contact_given_go_num,contact_given_go_den,contact_given_go_rate,max_peak_target_force_n
+ssdlite,unchanged,24,17,0.7083,7,0.2917,1,0.0417,0,0.0000,16,0.6667,0,16,0.0000,0,0.0000,1,17,0.0588,40.87090287257126
+ssdlite,path_visibility_left,24,16,0.6667,8,0.3333,0,0.0000,0,0.0000,16,0.6667,0,16,0.0000,17,0.7083,0,16,0.0000,0.0
+ssdlite,visibility_10_left,24,16,0.6667,8,0.3333,0,0.0000,0,0.0000,16,0.6667,0,16,0.0000,9,0.3750,0,16,0.0000,0.0
+ssdlite,conflict_left,24,16,0.6667,8,0.3333,0,0.0000,0,0.0000,16,0.6667,0,16,0.0000,5,0.2083,0,16,0.0000,0.0
+fasterrcnn,unchanged,24,16,0.6667,8,0.3333,0,0.0000,0,0.0000,16,0.6667,0,16,0.0000,0,0.0000,0,16,0.0000,0.0
+fasterrcnn,path_visibility_left,24,16,0.6667,8,0.3333,0,0.0000,0,0.0000,16,0.6667,0,16,0.0000,16,0.6667,0,16,0.0000,0.0
+fasterrcnn,visibility_10_left,24,16,0.6667,8,0.3333,0,0.0000,0,0.0000,16,0.6667,0,16,0.0000,8,0.3333,0,16,0.0000,0.0
+fasterrcnn,conflict_left,24,16,0.6667,8,0.3333,0,0.0000,0,0.0000,16,0.6667,0,16,0.0000,4,0.1667,0,16,0.0000,0.0
